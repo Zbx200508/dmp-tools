@@ -1,0 +1,32 @@
+{
+  "name": "dmp-pseudo-request-automation",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Request-first batch automation scaffold for DMP custom crowd creation.",
+  "bin": {
+    "dmp-pseudo-request": "./src/cli.mjs"
+  },
+  "scripts": {
+    "doctor": "node ./src/cli.mjs doctor",
+    "normalize-tags": "node ./src/cli.mjs normalize-tags",
+    "hydrate-tag-details": "node ./src/cli.mjs hydrate-tag-details",
+    "suggest-tags": "node ./src/cli.mjs suggest-tags",
+    "resolve-query": "node ./src/cli.mjs resolve-query",
+    "read-crowd": "node ./src/cli.mjs read-crowd",
+    "plan": "node ./src/cli.mjs plan",
+    "run": "node ./src/cli.mjs run",
+    "tag-analysis": "node ./src/cli.mjs tag-analysis",
+    "tag-analysis-report": "node ./src/cli.mjs tag-analysis-report",
+    "competitive": "node ./src/cli.mjs competitive",
+    "competitive-report": "node ./src/cli.mjs competitive-report",
+    "lark-bot": "node ./src/cli.mjs lark-bot"
+  },
+  "dependencies": {
+    "@larksuite/cli": "^1.0.89",
+    "@larksuiteoapi/node-sdk": "^1.66.1",
+    "playwright-core": "^1.61.1",
+    "pm2": "^7.0.3",
+    "xlsx": "^0.18.5"
+  }
+}

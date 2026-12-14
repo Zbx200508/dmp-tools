@@ -1,0 +1,4 @@
+interface:
+  display_name: "达摩盘自动工具"
+  short_description: "稳定执行达摩盘资产流向、竞争态势与商品行为圈包"
+  default_prompt: "使用 $dmp-automation，先选择商品数据模块并检查时间限制；竞争态势和单品画像的客群行为固定为购买，再用 Excel 或商品 ID 执行并核验结果。"

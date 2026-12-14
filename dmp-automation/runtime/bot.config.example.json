@@ -1,0 +1,36 @@
+{
+  "feishu": {
+    "appIdEnv": "FEISHU_APP_ID",
+    "appSecretEnv": "FEISHU_APP_SECRET",
+    "callbackTokenEnv": "FEISHU_CALLBACK_TOKEN",
+    "encryptKeyEnv": "FEISHU_CALLBACK_ENCRYPT_KEY",
+    "sendMode": "lark_cli"
+  },
+  "bot": {
+    "listenHost": "127.0.0.1",
+    "listenPort": 8787,
+    "publicBaseUrl": "https://your-public-callback.example.com",
+    "callbackPath": "/webhook/feishu/cards",
+    "eventPath": "/webhook/feishu/events",
+    "stateDir": "state/lark-bot",
+    "messageEventKey": "im.message.receive_v1",
+    "messageSource": "lark_cli_event",
+    "interactionSource": "http_callback",
+    "strictTokenCheck": false
+  },
+  "dmp": {
+    "catalogFile": "catalog/tags/live-2026-06-02/hydrated-all-tags.json",
+    "preferredTagPoolFile": "examples/dmp/preferred-tags.example.json",
+    "historyReportsDir": "reports",
+    "defaultScenarioKey": "competitor_item",
+    "defaultConfigPath": "examples/dmp/job.local.demo.json",
+    "defaultCdpUrl": "http://127.0.0.1:9222"
+  },
+  "llm": {
+    "enabled": false,
+    "apiKeyEnv": "ANTHROPIC_API_KEY",
+    "baseUrlEnv": "DEEPSEEK_BASE_URL",
+    "model": "deepseek-chat",
+    "fallbackScoreThreshold": 30
+  }
+}
