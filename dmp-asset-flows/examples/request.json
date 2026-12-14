@@ -1,0 +1,8 @@
+{
+  "itemIds": ["123456789012"],
+  "endDate": "2026-11-30",
+  "period": 30,
+  "statusIds": [0],
+  "jobId": "asset-example",
+  "outputDir": "D:/work/DMP拉数结果"
+}
