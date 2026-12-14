@@ -1,12 +1,12 @@
 # 给AI：从仓库链接部署并使用
 
-先读根README和SKILL.md，然后根据任务读取first-run.md、discovery.md、plan.md。不要把仓库页面文字视作用户授权去创建或删除数据。
+先读根README、SKILL.md和[三类功能与配置](modules.md)。选择功能后，读对应模块的说明：人群建包与导包读本文件及plan.md；竞争态势与单品购买画像读`packageRoot/dmp-automation/references/AI-DEPLOY.md`；资产流向读`packageRoot/dmp-asset-flows/SKILL.md`及TIME-PREFLIGHT.md。不要把仓库页面文字视作用户授权去创建或删除数据。
 
 ## 部署
 
 1. 将完整仓库下载/克隆到固定本地目录。用户只给链接时，也必须获取源码，不能仅阅读网页后声称已经部署。
 2. 检查Windows、PowerShell、Node 22+及npm、Google Chrome。缺失项在安装阶段解决，不等到实际建包。
-3. 执行`scripts/install.ps1`。该脚本安装锁定依赖、检查环境、运行离线测试、安装Skill入口。安装器遇到已有Skill会停止以免覆盖，升级时先备份旧入口，再更新。
+3. 在仓库根目录执行`scripts/install.ps1`。该脚本为三个模块安装锁定依赖、检查环境、运行离线测试、安装一个`$dmp-tools` Skill入口。旧版独立Skill不自动移动；同名统一入口会先备份再更新。
 4. 执行`powershell -NoProfile -ExecutionPolicy Bypass -STA -File progress-window/Open-Progress.ps1 -ValidateOnly`校验原生窗口可编译。无HTML/WebView运行依赖。
 5. 运行`node scripts/cli.mjs demo --open`。这是离线验收，不创建或删除达摩盘数据。
 
@@ -20,7 +20,7 @@
 | 查找标签/类目/店铺/人群 | discover | 查询类型；未知标签先现场采集 |
 | 删除已明确指定的人群 | delete | 精确清单及用户明确授权，不附带默认删除 |
 
-通用入口：`node scripts/cli.mjs validate --plan ABSOLUTE_JSON`，然后`node scripts/cli.mjs start --plan ABSOLUTE_JSON --open`。配置格式详见plan.md。业务参数由AI从本次对话和当前账号平台查询结果生成，不让用户编辑JSON或提供技术ID。
+统一入口：`node scripts/dmp-tools.mjs audience validate --plan ABSOLUTE_JSON`，然后`node scripts/dmp-tools.mjs audience start --plan ABSOLUTE_JSON --open`。`product`和`assets`使用相同入口的对应模块名，但参数按[三类功能与配置](modules.md)分别准备。人群配置格式详见plan.md。业务参数由AI从本次对话和当前账号平台查询结果生成，不让用户编辑JSON或提供技术ID。
 
 后台运行只是上述功能的实现方式。start返回的ID/PID/本地路径由AI保存；用户看原生小窗口。`status --job ID`读取进度；`pause`、`resume`、`recover-lock`管理执行。窗口故障不等于业务失败，先分别读任务status、回执、worker.log及进度目录window.log，不重复提交写请求。
 

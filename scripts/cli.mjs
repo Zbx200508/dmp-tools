@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import os from 'node:os';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {root,read,save,optional,hash,now,jobPath,alive,delay,acquire} from './lib/store.mjs';
+import {root,read,save,optional,hash,now,jobPath,alive,delay,acquire,sharedBrowserLock} from './lib/store.mjs';
 import {validatePlan} from './lib/plan.mjs';
 import {openProgressWindow} from '../progress-window/launch.mjs';
 
@@ -75,7 +74,7 @@ async function run(){
   if(command==='demo')return start({version:1,title:'首次使用 · 后台进度演示',action:'demo',resolution:{userIntent:'查看本地进度窗口，不访问达摩盘'},demoDelayMs:700});
   if(command==='start')return start(await read(path.resolve(value('plan'))));
   if(command==='session'){
-    await readiness(true);const release=await acquire(path.join(os.tmpdir(),'dmp-ai-cdp9222.lock'),{command:'session'});
+    await readiness(true);const release=await acquire(sharedBrowserLock,{command:'session'});
     const {Session}=await import('./lib/session.mjs');const session=new Session(undefined,{entryUrl:value('entry-url')});
     try{await session.connect();print({account:session.currentAccount,note:'由AI结合页面显示店铺全名填写label；用户不需要提供memberId/shopId。'});}finally{await session.close();await release();}return;
   }
@@ -84,7 +83,7 @@ async function run(){
     if(command==='status'){if(['running','starting','pausing'].includes(s.status)&&((s.pid&&!alive(s.pid))||(!s.pid&&Date.now()-Date.parse(s.startedAt)>20000))){s.status='interrupted';s.error='后台进程未启动或已退出；请检查worker.log和回执后恢复';}print(s);return;}
     if(command==='pause'){await save(path.join(dir,'control.json'),{pause:true,at:now()});print({id,message:'已请求暂停；当前请求结束后在检查点停止。'});return;}
     if(command==='recover-lock'){
-      for(const lockfile of [path.join(dir,'worker.lock'),path.join(os.tmpdir(),'dmp-ai-cdp9222.lock')]){const lock=await optional(lockfile);if(!lock)continue;if(lock.dir!==dir||alive(lock.pid))throw Error('锁属于其他任务或进程仍在运行，不能清理');await fs.unlink(lockfile);}print({id,message:'已清理本任务的失效锁；回执保留，模糊写操作不会自动重发'});return;
+      for(const lockfile of [path.join(dir,'worker.lock'),sharedBrowserLock]){const lock=await optional(lockfile);if(!lock)continue;if(lock.dir!==dir||alive(lock.pid))throw Error('锁属于其他任务或进程仍在运行，不能清理');await fs.unlink(lockfile);}print({id,message:'已清理本任务的失效锁；回执保留，模糊写操作不会自动重发'});return;
     }
     if(alive(s.pid)||await optional(path.join(dir,'worker.lock')))throw Error('原任务仍在运行或存在锁；先检查，不重复启动');
     if(s.status==='complete')throw Error('任务已完成，不需要恢复');

@@ -1,7 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import os from 'node:os';
-import {read,save,optional,jobPath,hash,now,acquire,redact} from './lib/store.mjs';
+import {read,save,optional,jobPath,hash,now,acquire,redact,sharedBrowserLock} from './lib/store.mjs';
 import {validatePlan} from './lib/plan.mjs';
 import {Session} from './lib/session.mjs';
 import * as actions from './lib/actions.mjs';
@@ -27,7 +26,7 @@ try {
     }};
   heartbeat=setInterval(()=>update().catch(()=>{}),2000);
   if(!['demo','report'].includes(plan.action)) {
-    releaseOnline=await acquire(path.join(os.tmpdir(),'dmp-ai-cdp9222.lock'),{job:id,dir});
+    releaseOnline=await acquire(sharedBrowserLock,{job:id,dir});
     state.stage='连接浏览器与核验账号';await update();session=new Session(plan.account,plan.runtime);await session.connect();
     // All remote reads/writes honor pause and the frozen snapshot.
     const api=session.api.bind(session);

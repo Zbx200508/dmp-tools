@@ -1,5 +1,7 @@
 # 给 AI 的部署与调用说明
 
+仓库统一部署优先读根目录 `SKILL.md`、`references/modules.md`，并运行根目录 `scripts/install.ps1`。本文件随后提供 `product` 模块的参数和独立使用细节；根目录统一命令可用 `node scripts/dmp-tools.mjs product ...` 调用。
+
 入口为同目录上级的 [SKILL.md](../SKILL.md)。先读本文件和 [工作流](workflow.md)，按用户本次选的模块读取对应参考资料。仓库根目录的 `SKILL.md`、`scripts/cli.mjs` 属于另一套通用人群建包工具，不用于本目录的商品数据任务。
 
 ## 部署

@@ -1,4 +1,5 @@
 import {delay, redact} from './store.mjs';
+import {coordination,pace,trip} from '../../dmp-asset-flows/scripts/lib/core.mjs';
 
 export async function identity(page) {
   return page.evaluate(() => {
@@ -10,27 +11,38 @@ export async function identity(page) {
       const u = raw?.loginUser || raw;
       if (u && (u.memberId || u.userId) && u.shopId) found.push({memberId: String(u.memberId ?? u.userId), shopId: String(u.shopId), label: u.shopName || u.shopTitle || u.nick || ''});
     }
+    if(!found.length)try {
+      const un=x=>x?.default??x;
+      const magix=un(globalThis.seajs?.require('magix'));
+      const constants=un(globalThis.seajs?.require('dmp-new/constant'));
+      const raw=constants&&magix?.config(`${constants.projectName??'dmp-new'}.user`);
+      const u=raw?.loginUser||raw;
+      if((u?.memberId||u?.userId)&&(u?.shopId||raw?.shopId))found.push({memberId:String(u.memberId??u.userId),shopId:String(u.shopId??raw.shopId),label:u.shopName||u.shopTitle||u.nick||''});
+    }catch{}
     return [...new Map(found.map(x => [x.memberId + ':' + x.shopId, x])).values()];
   });
 }
 export class Session {
-  constructor(account, runtime = {}) { this.account = account; this.entryUrl=runtime.entryUrl; this.interval = Math.max(5000, Number(runtime.requestIntervalMs) || 5000); this.lastRequest = 0; }
+  constructor(account, runtime = {}) { this.account = account; this.entryUrl=runtime.entryUrl; }
   async connect() {
     const {chromium} = await import('playwright-core');
     try { this.browser = await chromium.connectOverCDP('http://127.0.0.1:9222', {timeout: 15000}); }
     catch { throw Error('BROWSER_UNAVAILABLE：运行start-chrome.ps1，完成登录后再试。'); }
     const pages = this.browser.contexts().flatMap(c => c.pages()).filter(p => { try { return new URL(p.url()).hostname === 'dmp.taobao.com'; } catch { return false; } });
     if (!pages.length) throw Error('PAGE_NOT_FOUND：在专用Chrome打开https://dmp.taobao.com/，登录后返回。');
-    const identities = [];
+    const identities = [],readyPages=[];
     for (const page of pages) {
       const candidates = await identity(page);
-      if (candidates.length !== 1) throw Error('ACCOUNT_UNINITIALIZED：页面未登录、未初始化或用户结构变化。先完成登录；不要凭页面标题猜账号。见references/discovery.md。');
+      if (!candidates.length) continue;
+      if (candidates.length !== 1) throw Error('ACCOUNT_UNINITIALIZED：页面账号结构不明确。先完成登录；不要凭页面标题猜账号。见references/discovery.md。');
       identities.push(candidates[0]);
+      readyPages.push(page);
       if (this.account && !(await page.locator('body').innerText()).toLowerCase().includes(this.account.label.toLowerCase())) throw Error('ACCOUNT_MISMATCH：已有页面账号名称不同或未初始化。');
     }
+    if (!identities.length) throw Error('ACCOUNT_UNINITIALIZED：达摩盘页面尚未完成账号初始化。');
     if (new Set(identities.map(x => `${x.memberId}:${x.shopId}`)).size !== 1) throw Error('MULTIPLE_ACCOUNTS：专用浏览器存在不同账号，请使用者保留本次账号。');
     this.currentAccount = identities[0];
-    this.page = await pages[0].context().newPage();
+    this.page = await readyPages[0].context().newPage();
     this.page.on('request', request => {
       const u = new URL(request.url());
       if (u.hostname === 'dmp.taobao.com' && u.pathname.startsWith('/api_2/') && u.searchParams.has('_csrf')) this.auth = u;
@@ -54,8 +66,7 @@ export class Session {
   async api(route, method = 'GET', body, params = {}) {
     if (!/^\/api_2\/(?:crowd\/(?:\d+)?|tag\/\d+|analysis\/(?:coverage|tag\/\d+))$/.test(route) && route !== '/api/competition/monitor/list') throw Error('未适配的接口，请先通过页面重新发现，不能猜测调用。');
     await this.assertAccount();
-    await delay(Math.max(0, this.interval - (Date.now() - this.lastRequest)));
-    this.lastRequest = Date.now();
+    await pace(coordination());
     const url = new URL(this.auth);
     url.pathname = route;
     for (const k of [...url.searchParams.keys()]) if (!['bizCode','_tb_token_','_csrf','csrfId'].includes(k)) url.searchParams.delete(k);
@@ -63,9 +74,12 @@ export class Session {
     let response;
     try { response = await this.page.context().request.fetch(url.toString(), {method, data: body ? JSON.stringify(body) : undefined, headers: {'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest',referer:'https://dmp.taobao.com/index_new.html'}, timeout:90000}); }
     catch { throw Error(`NETWORK_UNCERTAIN：${method} ${route}；写操作请先核对实际结果。`); }
+    if(response.status()===403)await trip(coordination(),'HTTP_403');
+    if(response.status()===429)await trip(coordination(),'HTTP_429');
     let data;
     try { data = await response.json(); } catch { throw Error(`SCHEMA_CHANGED：${method} ${route} HTTP ${response.status()} 返回非JSON`); }
     if (response.status() !== 200 || data.info?.ok !== true) {
+      if(Number(data.info?.code)===429)await trip(coordination(),'HTTP_429');
       const kind = [401,403,429].includes(response.status()) || Number(data.info?.code) === 401 ? 'AUTH_OR_RATE_LIMIT' : 'API_FAILED';
       throw Error(`${kind}：${method} ${route} HTTP ${response.status()} ${JSON.stringify(redact(data.info))}`);
     }
@@ -82,7 +96,7 @@ export class Session {
   }
   async deleteNative(ids) {
     await this.assertAccount();
-    await delay(this.interval);
+    await pace(coordination());
     const results = await Promise.allSettled([
       this.page.waitForResponse(r => r.request().method() === 'DELETE' && new URL(r.url()).hostname === 'dmp.taobao.com' && ids.every(id => decodeURIComponent(new URL(r.url()).pathname).split(/[\/,]/).includes(String(id))), {timeout:90000}),
       this.page.evaluate(async ids => {

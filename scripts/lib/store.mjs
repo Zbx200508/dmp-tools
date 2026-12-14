@@ -2,8 +2,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
+import {coordination} from '../../dmp-asset-flows/scripts/lib/core.mjs';
 
 export const root = path.resolve(process.env.DMP_WORKSPACE || path.join(os.homedir(), 'DMP-AI-Workspace'));
+export const sharedBrowserLock = path.join(coordination(), 'browser.lock');
 export const now = () => new Date().toISOString();
 export const hash = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export const read = async file => JSON.parse((await fs.readFile(file, 'utf8')).replace(/^\uFEFF/,''));

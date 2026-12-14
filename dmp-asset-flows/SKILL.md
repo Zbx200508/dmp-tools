@@ -5,6 +5,8 @@ description: 查询达摩盘商品资产流向，支持商品ID或Excel、概览
 
 # 商品资产流向
 
+在本仓库的统一入口中，本目录是 `assets` 模块；使用根目录 `$dmp-tools` Skill 和 `node scripts/dmp-tools.mjs assets ...` 路由。原独立安装与命令仍可用，业务时间与状态规则以本目录说明为准。
+
 使用本目录独立的 `scripts/cli.mjs`，无需安装 dmp-automation 或人群建包工具。首次部署先读 [README.md](README.md)，执行 `scripts/install.ps1`；只有用户明确要建包、画像或竞争态势时才路由其他工具。本工具不创建人群、不添加关注、不更改账号。
 
 ## 时间先于任务

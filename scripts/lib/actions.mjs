@@ -104,7 +104,7 @@ export async function create(p, ctx, session) {
     await ctx.check();
     saved.status='sending'; await persist();
     try { saved.response = await session.api('/api_2/crowd/','POST',item.request); }
-    catch(e) { saved.status='CREATE_AMBIGUOUS'; await persist(); throw e; }
+    catch(e) { saved.status=['DAILY_REQUEST_BUDGET','RISK_COOLDOWN','BUDGET_STATE_INVALID'].includes(e.code)?'ready':'CREATE_AMBIGUOUS'; await persist(); throw e; }
     saved.id = saved.response.data?.crowdId;
     if (!saved.id) { saved.status='CREATE_AMBIGUOUS'; await persist(); throw Error('创建响应缺少ID，先核对平台'); }
     saved.status='accepted'; await persist();
@@ -167,7 +167,7 @@ export async function remove(p,ctx,session) {
     await ctx.check();
     for (const x of batch) receipt.rows[x.key].status='sending'; await save(file,receipt);
     try { await session.deleteNative(batch.map(x=>String(x.id))); }
-    catch(e) { for (const x of batch) receipt.rows[x.key].status='DELETE_AMBIGUOUS'; await save(file,receipt); throw e; }
+    catch(e) { for (const x of batch) receipt.rows[x.key].status=['DAILY_REQUEST_BUDGET','RISK_COOLDOWN','BUDGET_STATE_INVALID'].includes(e.code)?'ready':'DELETE_AMBIGUOUS'; await save(file,receipt); throw e; }
     for (const x of batch) receipt.rows[x.key].status='accepted'; await save(file,receipt);
   }
   ctx.state.stage='核对删除结果与非目标包'; await ctx.update(); all=await session.list(); const remaining=new Set(all.map(idOf));

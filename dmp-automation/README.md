@@ -1,5 +1,7 @@
 # 达摩盘商品数据工具
 
+在本仓库统一部署时，使用根目录 `scripts/install.ps1` 和 `$dmp-tools` Skill；本目录对应 `product` 功能。资产流向使用 `dmp-asset-flows` 的完整执行器（包括具体竞品双向明细）。下文的独立部署步骤和本目录旧 `flows` 命令保留给已有单独安装的用户。
+
 本目录是独立于仓库根目录人群建包工具的 `dmp-automation` Codex Skill。它读取 Excel 或商品 ID，在使用者当前登录的达摩盘店铺中采集商品数据。原始 JSON、Excel 和任务回执保存在使用者指定的本地输出目录，不随源码发布。
 
 ## 能做什么

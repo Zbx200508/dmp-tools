@@ -1,91 +1,64 @@
 # 达摩盘工具集
 
-本仓库有三套独立工具，请按任务选择：
+一个安装入口、一个供 AI 读取的 Skill 入口，内部保留三组独立功能。它们共用本机 Chrome 中的达摩盘登录状态和浏览器任务锁，按各自的时间、行为、输入和结果格式执行。使用者只需描述要获取的数据；AI 根据 [功能与配置说明](references/modules.md)选择模块并补齐必要信息。
 
-商品资产流向使用独立的 [dmp-asset-flows](dmp-asset-flows/README.md)，包含概览、渠道、具体竞品双向明细、安装器和恢复工具。AI 遇到固定区间应先读 [时间预检规则](dmp-asset-flows/TIME-PREFLIGHT.md)：不支持时先解释并给候选配置，不用商品空结果判断日期是否支持。
-
-| 工具 | 用途 | 阅读与部署入口 |
+| 功能 | 做什么 | 详细说明 |
 | --- | --- | --- |
-| 根目录 `dmp-ai-workflow` | 人群建包、已有包画像导出、合表、对象发现与授权删除 | 下文及根目录 [SKILL.md](SKILL.md) |
-| [`dmp-asset-flows`](dmp-asset-flows/README.md) | 商品资产概览、渠道及竞品流入／流出明细 | [独立工具说明](dmp-asset-flows/README.md)、[独立 Skill](dmp-asset-flows/SKILL.md) |
-| [`dmp-automation`](dmp-automation/README.md) | 商品竞争态势、单品购买画像、商品资产流向及商品行为圈包 | [商品工具说明](dmp-automation/README.md)、[商品工具 Skill](dmp-automation/SKILL.md)、[给 AI 的部署说明](dmp-automation/references/AI-DEPLOY.md) |
+| 人群建包与导包 `audience` | 按标签公式建人群包、导出已有包画像、合表、对象发现和授权删除 | [人群配置](references/plan.md)、[AI 调用](references/AI-DEPLOY.md) |
+| 竞争态势与单品购买画像 `product` | 商品竞争态势数据、每个商品单独查询购买人群画像 | [商品工具](dmp-automation/README.md)、[工作流](dmp-automation/references/workflow.md) |
+| 商品资产流向 `assets` | 资产概览、流入/流出渠道、双向具体竞品明细 | [资产工具](dmp-asset-flows/README.md)、[时间预检](dmp-asset-flows/TIME-PREFLIGHT.md) |
 
-若要拉商品竞争态势或单品购买画像，告诉 AI 阅读 `dmp-automation` 目录。资产流向优先使用 `dmp-asset-flows`，原 `dmp-automation flows` 保留兼容且仅含概览与渠道。三套工具分别安装，根目录安装器不会自动安装另外两套工具。时间限制必须在配置和拉数前解释并核实。
+**两种“画像”不同。** 人群“导包”按人群包 ID 导出所选标签画像；“单品购买画像”按商品 ID 分别查询购买人群。资产流向也有具体竞品明细，但不等于竞争态势，且无需添加竞争态势关注商品。
 
-## 根目录工具：人群建包与画像导出
+## 第一次部署
 
-给使用者和AI共同使用的本地工具。使用者描述业务目标，AI现场查询标签、类目和店铺ID，配置人群公式与参数，然后调用工具执行。
-
-## 有什么功能
-
-- **建包**：按用户指定的标签、参数和交并排除公式，批量创建人群包；预估覆盖、检查重名、回读条件并验证最终结果。
-- **导包（画像数据导出）**：读取已有包或新建包的所需画像标签，逐项保存原始JSON。本版“导包”不是导出个人会员明细或平台未授权的用户ID。
-- **数据合表**：根据本次维度，将画像整理成XLSX；缺失与零值分开处理，保存后回读核验。
-- 辅助功能：查找标签/类目/店铺/已有包；按明确授权清单删除人群。
-
-后台运行、断点恢复、日志和原生进度窗口是这些功能的实现机制，不是独立业务功能。账号、店铺、类目、标签、公式、时间、金额、批次数量均由本次对话配置，不固定客户数据。
-
-## 第一次从链接部署
-
-把仓库链接交给AI并说：
-
-> 请先阅读README、SKILL.md和references/AI-DEPLOY.md，把这个工具部署到我的电脑，完成安装和离线验收。之后我会告诉你本次建包或导出画像的需求。
-
-使用能读文件、运行本地命令并操作浏览器的AI客户端。当前支持Windows 10/11、PowerShell 5.1以上。先安装Node.js 22+（含npm）和Google Chrome，再下载/克隆完整仓库到固定目录。
+支持 Windows 10/11、PowerShell 5.1+、Node.js 22+（含 npm）与 Google Chrome。克隆或下载完整仓库到固定目录；在仓库根目录执行：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1
-node scripts/cli.mjs demo --open
+node scripts/dmp-tools.mjs audience demo --open
 ```
 
-安装器通过package-lock安装playwright-core和exceljs，执行环境检查和离线测试，并安装Codex Skill入口。已有同名Skill时先备份再更新，不覆盖原dmp-automation。其他AI客户端须自行加载SKILL.md。完整步骤见[首次执行](references/first-run.md)。
+安装器按三份 `package-lock.json` 安装依赖，运行各模块离线检查，并在 Codex 的 skills 目录安装**一个** `$dmp-tools` 入口。已有同名统一入口会备份到 skills 目录之外。旧版 `$dmp-ai-workflow`、`$dmp-automation`、`$dmp-asset-flows` 不会被静默移动；升级用户确认旧任务已停止后，可在安装命令末尾加 `-ArchiveLegacySkills`，将三个旧入口备份到 skills 目录之外，避免 AI 同时看到多个入口。其他 AI 客户端读取根目录 [SKILL.md](SKILL.md)。完整安装与首次登录步骤见 [首次执行](references/first-run.md)。
 
-不需要Python、Microsoft Excel、Docker或额外LLM Key。原生进度小窗口使用Windows自带的.NET Framework WinForms和PowerShell，不依赖HTML、浏览器页面或HTTP服务；登录达摩盘仍然需要Chrome。Git可选，也可以下载ZIP。安装前解决依赖，不能等到正式任务才补装。
+本机缺少 npm 时应安装完整 Node.js；只有 Codex 自带的 `node.exe` 不足以执行首次安装。安装阶段不要求登录达摩盘；离线通过不代表某个账号有在线权限。使用者在专用 Chrome 登录和完成安全验证，AI 读取当前店铺后再执行。无需提供 Cookie、Token、技术 ID、额外 LLM Key、Python 或 Microsoft Excel。
 
-## 实际使用
+## 使用者要提供什么
 
-告诉AI：需要哪个账号、哪些业务对象、建什么人群或导出哪些画像；AI仅追问仍缺失且影响结果的口径。用户负责登录和安全验证，不需要提供技术ID或编辑JSON。
+| 功能 | 最少需要提供 | 时间与行为 |
+| --- | --- | --- |
+| 人群建包 | 目标人群与条件、所需行为和时间、公式或业务规则、目标账号 | 时间由所用标签决定；AI 现场发现并核实标签。创建是平台写入操作，仅在用户要求建包时执行 |
+| 人群导包 | 已有人群或新建包、需要的画像维度 | 画像标签的周期与建包周期分别记录 |
+| 竞争态势 | 商品 ID/Excel、历史开始和结束日期或平台可用相对周期 | 历史分析期含首尾最多 **90 天**，需等长前置对比期；购买只筛选客群图表，不改变业务指标 |
+| 单品购买画像 | 商品 ID/Excel、最近 7/15/30/90 天之一 | 行为固定**购买**；滚动周期最长 90 天，不能指定历史月份；逐商品查询 |
+| 商品资产流向 | 商品 ID/Excel、截止日＋周期或完整固定区间 | 周期仅 **1/3/7/15/30 天**，没有购买等行为参数；AI 先按当前账号核实日期边界 |
 
-AI按“账号识别→需求整理→现场发现标签和对象→配置公式→执行→结果核验”完成任务。标签或页面找不到时，按[发现与异常处理](references/discovery.md)调查，再请求最少的用户线索，不猜ID或复用其他账号会话。
+竞争态势查询前，AI 需在“竞争态势探测”页面精确添加并核实关注商品；关注达到上限时，只按用户授权范围清理。资产流向无需关注商品。多个功能可以使用同一批商品，但时间和行为按模块分别记录，不能把一个历史月份套用到所有功能。
 
-## 给AI的调用入口
+## 给 AI 的统一调用入口
 
-先读[SKILL.md](SKILL.md)和[AI部署与调用说明](references/AI-DEPLOY.md)，配置结构见[plan.md](references/plan.md)。
+AI 先读 [SKILL.md](SKILL.md) 与 [功能与配置说明](references/modules.md)。从仓库根目录使用同一个命令入口，后面选择业务模块：
 
 ```powershell
-powershell -NoProfile -File scripts/start-chrome.ps1
-node scripts/cli.mjs session
-node scripts/cli.mjs validate --plan "任务配置绝对路径.json"
-node scripts/cli.mjs start --plan "任务配置绝对路径.json" --open
-node scripts/cli.mjs status --job 任务ID
-node scripts/cli.mjs pause --job 任务ID
-node scripts/cli.mjs resume --job 任务ID --open
-node scripts/cli.mjs monitor
+node scripts/dmp-tools.mjs audience session
+node scripts/dmp-tools.mjs audience validate --plan "人群配置绝对路径.json"
+node scripts/dmp-tools.mjs audience start --plan "人群配置绝对路径.json" --open
+
+node scripts/dmp-tools.mjs product health --offline
+node scripts/dmp-tools.mjs product prepare --request "竞争态势请求绝对路径.json" --plan "计划绝对路径.json"
+node scripts/dmp-tools.mjs product execute --plan "计划绝对路径.json" --approval "prepare返回摘要"
+node scripts/dmp-tools.mjs product portraits --request "单品画像请求绝对路径.json"
+
+node scripts/dmp-tools.mjs assets preflight --begin-date 2026-11-01 --end-date 2026-11-30
+node scripts/dmp-tools.mjs assets flows --request "资产流向请求绝对路径.json"
 ```
 
-任务配置中的action使用create（建包）、portraits（导出画像）、report（合表）、discover（查询发现）或delete（授权删除）。每份配置一种动作，AI根据上一步回执组织后续动作。导出或合表不隐含建包/删除许可。
+日期和路径只是示例。AI 应先判断时间是否支持，再生成配置和拉数；不支持时说明原因及可选区间，不能先试跑或静默改期。资产流向的 `preflight` 仅查日期配置，不查商品。三模块各自的恢复命令和完整 JSON 字段见 [功能与配置说明](references/modules.md)及对应子模块文档。
 
-脚本通过独立Node进程执行，逐项落盘。关掉窗口不影响业务。用户只看进度；卡住时告诉AI检查，AI自己读取status、worker.log和回执。创建或删除结果不明时先核对平台，禁止直接重发。
+首次在线使用运行 `scripts/start-chrome.ps1`，连接本机 `127.0.0.1:9222`。三个模块复用同一个浏览器 profile 的登录状态，但可能打开不同页面；**同一时刻只执行一个在线任务**。登录账号每次核验，多个账号或账号切换时停止。共享的本地请求预算与风险冷却用于避免三模块互相绕过节流；平台验证、403/429、结构变化或结果不明时保留进度并报告。
 
-## 原理与目录
+## 结果与发布边界
 
-- scripts/lib/session.mjs：连接本机Chrome 9222、账号核验和接口访问。
-- scripts/lib/plan.mjs：配置校验、完整条件比对及画像人群绑定。
-- scripts/lib/actions.mjs：建包、画像导出、对象发现和授权删除。
-- scripts/lib/report.mjs：画像透视合并和XLSX核验。
-- scripts/worker.mjs、cli.mjs：实现后台调度、状态持久化和命令入口。
-- progress-window：原生显示及通用进度协议，见[组件说明](progress-window/README.md)。可供其他工具适配，不自动代表其他业务工具已接入。
+人群模块保存后台状态、原始画像 JSON 和合表；商品模块保存竞争态势、逐单品画像的 JSON、回执和 Excel；资产模块保存概览、渠道、双向竞品明细、检查点及 Excel。成功、空结果、未找到、失败和时间未核实分别报告；不把失败补成 0。输出目录不得位于源码或 Skill 安装目录。
 
-数据默认在用户目录DMP-AI-Workspace；窗口读取本机AI-Task-Progress目录。工作数据、登录profile、Cookie、Token、真实清单与回执不得上传。配置DMP_WORKSPACE或AI_PROGRESS_HOME可改变本地保存位置。
-
-## 验证与边界
-
-本版11项离线测试通过，原生窗口C#编译检查通过；没有用通用版新增真实建包/导出/删除操作。首次在线使用需在用户授权范围先验证一个单元，再扩大批量。平台权限和页面变化必须现场处理。工具不包含自动登录、验证码处理、云端托管或服务器多租户。竞争态势由独立的 [商品工具](dmp-automation/README.md)提供，不属于根目录工具的业务范围。
-
-```powershell
-node --test tests/*.test.mjs
-powershell -NoProfile -ExecutionPolicy Bypass -STA -File progress-window/Open-Progress.ps1 -ValidateOnly
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1 -OutputPath "源码包绝对路径.zip"
-```
-
-发布包只含源码、锁文件、说明和脱敏测试。未授予开源许可，使用或再分发请联系作者；第三方依赖遵循各自许可。
+源码仓库不包含浏览器 profile、账号凭证、Cookie、Token、客户清单、真实响应和历史任务。三个模块的依赖与离线验证由安装器处理；在线小样本验证范围见各自说明。仓库未授予开源许可；使用或再分发请联系作者，第三方依赖按其各自许可使用。

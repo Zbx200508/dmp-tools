@@ -15,7 +15,7 @@
     "formula": "使用业务名称描述的明确公式",
     "evidence": [{"source": "当前账号的发现结果文件绝对路径", "checkedAt": "现场时间", "summary": "已核对的标签/对象/参数"}]
   },
-  "runtime": {"requestIntervalMs": 5000, "crowdIntervalMs": 15000},
+  "runtime": {"crowdIntervalMs": 15000},
   "discovery": {"kind": "shops"}
 }
 ```

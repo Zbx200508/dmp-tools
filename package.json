@@ -1,9 +1,9 @@
 {
-  "name": "dmp-ai-workflow",
-  "version": "0.1.0",
+  "name": "dmp-tools",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "AI配置驱动的本地达摩盘工作流与进度窗口",
+  "description": "达摩盘人群、商品竞争态势与购买画像、资产流向统一入口",
   "engines": { "node": ">=22" },
   "scripts": {
     "doctor": "node scripts/cli.mjs doctor",
