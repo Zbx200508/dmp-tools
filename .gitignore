@@ -1,0 +1,10 @@
+node_modules/
+.local/
+jobs/
+workspace/
+profiles/
+*.log
+*.lock.tmp
+.env
+installation.local.json
+!package-lock.json

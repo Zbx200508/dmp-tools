@@ -1,0 +1,17 @@
+{
+  "name": "dmp-ai-workflow",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI配置驱动的本地达摩盘工作流与进度窗口",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "doctor": "node scripts/cli.mjs doctor",
+    "test": "node --test tests/*.test.mjs",
+    "demo": "node scripts/cli.mjs demo --open"
+  },
+  "dependencies": {
+    "exceljs": "4.4.0",
+    "playwright-core": "1.61.1"
+  }
+}
