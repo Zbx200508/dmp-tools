@@ -1,0 +1,7 @@
+node_modules/
+*.log
+.local/
+jobs/
+profiles/
+installation.local.json
+*.tmp

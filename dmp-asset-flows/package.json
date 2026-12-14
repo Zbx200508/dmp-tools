@@ -1,0 +1,10 @@
+{
+  "name": "dmp-asset-flows",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "达摩盘商品资产流向：时间预检、概览、渠道与双向竞品明细",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test tests/*.test.mjs", "doctor": "node scripts/cli.mjs health --offline" },
+  "dependencies": { "playwright-core": "1.61.1", "xlsx": "0.18.5" }
+}

@@ -1,15 +1,16 @@
 # 达摩盘工具集
 
-本仓库有两套独立工具，请按任务选择：
+本仓库有三套独立工具，请按任务选择：
 
-商品资产流向另有单独整理的 [使用与配置说明](dmp-asset-flows/README.md) 及 [固定时间段预检规则](dmp-asset-flows/TIME-PREFLIGHT.md)。该目录目前是说明规格版，独立执行器尚未封装。AI 遇到资产流向需求应先读时间预检：不支持的区间先解释并给候选配置，不用商品空结果判断日期是否支持。
+商品资产流向使用独立的 [dmp-asset-flows](dmp-asset-flows/README.md)，包含概览、渠道、具体竞品双向明细、安装器和恢复工具。AI 遇到固定区间应先读 [时间预检规则](dmp-asset-flows/TIME-PREFLIGHT.md)：不支持时先解释并给候选配置，不用商品空结果判断日期是否支持。
 
 | 工具 | 用途 | 阅读与部署入口 |
 | --- | --- | --- |
 | 根目录 `dmp-ai-workflow` | 人群建包、已有包画像导出、合表、对象发现与授权删除 | 下文及根目录 [SKILL.md](SKILL.md) |
+| [`dmp-asset-flows`](dmp-asset-flows/README.md) | 商品资产概览、渠道及竞品流入／流出明细 | [独立工具说明](dmp-asset-flows/README.md)、[独立 Skill](dmp-asset-flows/SKILL.md) |
 | [`dmp-automation`](dmp-automation/README.md) | 商品竞争态势、单品购买画像、商品资产流向及商品行为圈包 | [商品工具说明](dmp-automation/README.md)、[商品工具 Skill](dmp-automation/SKILL.md)、[给 AI 的部署说明](dmp-automation/references/AI-DEPLOY.md) |
 
-若要拉商品竞争态势或单品购买画像，告诉 AI 阅读 `dmp-automation` 目录。该工具的购买行为和时间限制写在其说明中，AI 应在配置和拉数前解释限制。两套工具分别安装；根目录的安装器不会安装 `dmp-automation`。
+若要拉商品竞争态势或单品购买画像，告诉 AI 阅读 `dmp-automation` 目录。资产流向优先使用 `dmp-asset-flows`，原 `dmp-automation flows` 保留兼容且仅含概览与渠道。三套工具分别安装，根目录安装器不会自动安装另外两套工具。时间限制必须在配置和拉数前解释并核实。
 
 ## 根目录工具：人群建包与画像导出
 

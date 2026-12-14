@@ -1,89 +1,119 @@
-# 达摩盘商品资产流向
+# 达摩盘商品资产流向工具
 
-本目录沉淀商品资产流向的独立使用说明、参数规范和 AI 时间校验规则。**目前为说明规格版，尚未提供独立安装器或独立采集程序。** 现有可执行入口为仓库内的 [dmp-automation](../dmp-automation/README.md)，其 `flows` 只采集概览和渠道；后续新增的具体竞品采集尚待独立封装，不应将本目录当作已完成的可执行发行版。
+独立本地工具，输入商品 ID 或 Excel，采集**资产概览、流入／流出渠道、具体竞品双向明细**并导出 Excel。包含独立 CLI、Skill、安装器、锁定依赖、检查点与离线测试，不需要安装仓库中的其他工具。
 
-## 先判断时间，再配置和采集
+AI 首先阅读 [SKILL.md](SKILL.md) 和 [时间预检规则](TIME-PREFLIGHT.md)。不支持的固定区间在创建任务和商品查询前直接返回原因与候选方案；不能靠空数据判断是否支持。
 
-AI 接到固定时间段需求时，必须先阅读 [时间校验与替代方案](TIME-PREFLIGHT.md)。先计算天数，再核对当前账号的日期配置；不支持时直接解释原因并给出完整的候选区间。**不能先创建任务或试拉商品，再通过空数据判断日期不支持。**
+## 平台时间限制
 
-平台资产流动周期仅有 **近 1／3／7／15／30 天**，单次最长 30 天，不提供自定义天数或近 90 天选项。截止日期另有平台可用边界，需每次按当前账号在线读取；历史回溯范围不等于单次统计窗口。
+- 单次周期只支持 **1／3／7／15／30 天**，包含截止日，最长单次 30 天。
+- 截止日另有当前账号的可用范围，每次读取平台配置，不固定为最近 90 天。
+- 固定起止区间可直接输入，由工具计算天数；20 天、31 天整月、连续 90 天等不能精确映射，返回 `TIME_REJECTED` 和完整候选区间，等待使用者重新选择。
+- `preflight --offline` 只作本地校验，通过仍为 `TIME_UNVERIFIED`；在线预检仅读取日期配置，不查询商品。`flows` 自带同样校验，不能跳过。
+- 开始日早于平台 `minDate` 时保守返回 `COVERAGE_BEFORE_MIN_UNVERIFIED`；这是工具当前限制，不能声称已证明平台无法查询更早覆盖期。
 
-2026-12-14 的一次在线配置核实中，周期下拉框显示以上五项，日期控件和 `/api_2/latestDay/dateRange?sceneCode=goodsSpuCompete` 均返回 `2026-09-13—2026-12-12`。这是检查时点的边界示例，不是永久配置，也不保证其他账号一致。
+## 首次部署
 
-## 使用者填写什么
+支持 Windows 10/11、PowerShell 5.1+、Node.js 22+（包含 npm）和 Google Chrome。也可直接通过 Node.js CLI 运行；Windows 安装及浏览器启动脚本不适用于其他系统。
 
-| 内容 | 要求 |
-| --- | --- |
-| 商品 | 单个商品 ID、批量 ID 或 Excel |
-| 时间 | 截止日期＋周期，或完整固定起止日期，由 AI 精确换算 |
-| 资产筛选 | 可选，默认总体 `statusIds=[0]` |
-| 指定表单 | 可选，默认全部含有效商品 ID 的表单 |
-| 输出目录 | 可选；Excel 默认源文件旁的 `DMP拉数结果`，直接 ID 默认启动目录下的同名文件夹 |
-| 商品名称、类目、原排名 | 可选，供保留来源与分组；现有通用解析器尚未完整保留类目和排名 |
-
-资产状态可选总体 `0`、V1浅种草 `8001`、V2深种草 `8002`、I首购 `8003`、E复购 `8004`。模块没有购买、浏览或加购行为参数。周期缺失不能未经同意采用 30 天；截止日期缺失不能自行使用今天。用户明确要求平台最新可用日时，先读取边界，再将实际日期固定进请求。
-
-固定区间能映射时不重复询问周期。例如 `2026-11-01—2026-11-30` 是截止 11 月 30 日、近 30 天，但仍须核对当前账号日期边界。
-
-## 商品输入与使用流程
-
-商品 ID 全程保留为文本；直接输入可用换行、逗号或空格分隔，按首次出现顺序去重并报告重复。当前 ID 规则为首位非零的 8–20 位数字。
-
-Excel 推荐一行一件商品，使用 `商品ID` 列，ID 单元格设为文本；可附商品名称、类目和原表排名。现有解析器每个表单只识别第一处 ID 表头，横向多区块表须先规范化，不可静默漏掉后续区块。读取全部输入并校验后才开始商品采集。
-
-普通使用流程：
-
-1. 描述需要的数据、商品和时间；AI 先执行时间校验。
-2. 首次使用安装现有工具依赖，由使用者在专用 Chrome 登录目标店铺。
-3. AI 核对账号、平台可用日期与输入商品。业务时间不支持时返回候选方案，不开始商品查询。
-4. 参数齐全且可执行时串行采集；按类目分组时逐类处理，同一 CDP 同时只运行一个任务。
-5. 保存原始数据、检查点和状态，核对 Excel 后交付；暂停后恢复原任务，导出失败则从 JSON 重建。
-
-无需使用者填写 Cookie、CSRF 或登录令牌。账号密码、登录状态和真实业务任务数据不属于发布包。
-
-## 环境与现有命令
-
-现有入口的部署见 [AI 部署说明](../dmp-automation/references/AI-DEPLOY.md)。运行依赖 Node.js、Chrome、`playwright-core` 和 `xlsx`，连接本机 `http://127.0.0.1:9222` 的已登录达摩盘会话；服务器托管会话未纳入当前验证范围。
-
-在仓库根目录执行（路径均为示例）：
+下载或克隆仓库，在 `dmp-asset-flows` 目录执行：
 
 ```powershell
-node dmp-automation/scripts/dmp.mjs health --offline
-node dmp-automation/scripts/dmp.mjs inspect --input 'D:/work/items.xlsx'
-node dmp-automation/scripts/dmp.mjs health
-# 必须先按 TIME-PREFLIGHT.md 核实周期和当前平台日期边界
-node dmp-automation/scripts/dmp.mjs flows --request 'D:/work/request.json'
-node dmp-automation/scripts/dmp.mjs status --job-id 'asset-example' --output-dir 'D:/work/DMP拉数结果'
-node dmp-automation/scripts/dmp.mjs resume --job-id 'asset-example' --output-dir 'D:/work/DMP拉数结果'
-node dmp-automation/scripts/dmp.mjs rebuild --job-id 'asset-example' --output-dir 'D:/work/DMP拉数结果'
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1
+# 如需安装到 Codex skills，添加 -InstallSkill；已有同名版本会备份到 skills 之外
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1 -InstallSkill
 ```
 
-[现有参数示例](examples/request.json)仅用于概览和渠道，日期、ID、路径均是占位示例，不可直接当作用户任务执行。开始日期自动按 `截止日 - (周期 - 1)` 计算。
+其他 AI 客户端直接读取本目录 `SKILL.md`。从已安装 Skill 路径调用本目录脚本即可，无需依赖原仓库绝对路径。安装器会执行 `npm ci`、离线环境检查和测试；依赖为固定版本 `playwright-core`、`xlsx`，无需 Microsoft Excel、Python、额外 LLM Key 或第三方导出服务。
 
-现有默认本地请求预算为滚动 24 小时 240 次，`DMP_DAILY_REQUEST_BUDGET` 可显式设置整数 1–1000；它不是平台配额。请求间隔 8–11 秒，成功单元不重做。验证、403／429、账号变化、风险冷却、日期不可用或结构变化时停止并保留检查点。
+首次在线使用：
 
-现有流向执行上限为 `商品数 × 2方向 × 筛选数 ≤ 200`，总体筛选下单任务最多 100 件；不能把输入解析上限 1000 件理解为可以单任务采集 1000 件。新独立执行器应提供串行拆分能力。
+```powershell
+powershell -NoProfile -File scripts/start-chrome.ps1
+node scripts/cli.mjs health
+```
 
-## 数据内容与口径
+在专用 Chrome 中由使用者登录目标达摩盘店铺。仅连接本机 `http://127.0.0.1:9222`，多个账号同时存在时停止；不复制其他账号登录状态。服务端远程托管会话不属于本版本。
 
-| 数据 | 当前情况 |
+## 使用者需要提供什么
+
+| 内容 | 必填与默认 |
 | --- | --- |
-| 商品资产概览 | 现有 `flows` 支持，各状态流入／流出人数 |
-| 流入／流出渠道 | 现有 `flows` 支持，保留父子渠道与实际返回指标 |
-| 具体竞品流入／流出 | 已有历史小样本及批次验证，接口为 `/api_2/goods/view/compete/subject/list`；通用封装尚未合入本目录 |
+| 商品 | 必填：单个 ID、批量 ID，或含商品 ID 列的 Excel，三选一 |
+| 时间 | 必填：截止日期＋周期，或完整固定起止区间；不可默认为今天或近30天 |
+| 数据内容 | 可选，默认 `overview,channels,peers` 全部 |
+| 资产筛选 | 可选，默认 `[0]` 总体；可指定 8001 V1浅种草、8002 V2深种草、8003 I首购、8004 E复购 |
+| 指定表单 | 可选，默认全部含有效商品 ID 的表单 |
+| 输出目录 | 可选，Excel 默认源文件旁、直接 ID 默认当前目录下的 `DMP拉数结果` |
+| 商品名称、类目、原表排名 | 可选，用于保留来源与顺序 |
 
-竞品接口保留商品 ID、完整名称、排名、总体和 V1/V2/I/E 人数，以及返回的价格、类目、链接。历史实测每方向返回 10 条同叶子类目商品；程序应保留实际全部返回行，不写死行数，也不能宣称覆盖全部去向。
+商品 ID 按文本处理，为首位非零的 8–20 位数字；输入顺序保留，去重并报告重复来源。Excel 推荐每行一个商品，使用 `商品ID / 商品名称 / 类目 / 原表排名` 等列。支持全部表单或指定表单；横向多 ID 区块会拒绝，需先规范化。超出 Excel 精确整数范围的数值 ID 会拒绝。单任务最多 1000 件，按单元串行请求，不向平台提交巨型批量请求。若要按类目逐类完成，将清单按类目分组后输入，工具逐品依序处理。
 
-接口没有独立品牌字段。默认保留完整竞品名称，有明确来源的品牌映射才可另列品牌与来源。这里是商品维度，不能称为品牌整体资产流向；不同商品、竞品和时间段 UV 不能直接累加当作去重人数。首购／复购标签的详细定义须引用官方依据，不自行解释为自然年新老客。
+直接ID且当前工作目录位于安装目录内部时，默认改用用户主目录下的 `DMP拉数结果`，避免运行产物进入安装包；显式指定的输出目录仍不得位于安装目录内。
 
-概览和渠道粒度不同，不以渠道求和反算概览；父渠道包含子渠道，不能跨层相加。接口零值、缺失、空列表和失败分别保留。`SUCCESS` 表示查询单元有效返回，并不证明全部竞品覆盖；旧 `ITEM_NOT_FOUND` 仅表示模块搜索未精确命中，不能解释为全平台不存在。
+本工具没有购买／浏览／加购行为参数，也不创建人群、不添加关注。竞品筛选只应用于竞品接口；渠道仅查询两次，原样保留各资产指标列，不将同一响应重复贴成多个筛选结果。
 
-## 独立执行器待封装内容
+## 命令
 
-- 将概览、渠道、竞品并入同一任务与账号边界，提供统一检查点、暂停、恢复和离线重建；去除历史批次商品、日期、路径、缓存和种子数据。
-- 增加日期配置只读检查入口，确保时间校验发生在任务创建及商品查询之前；重启／恢复时也核实当前边界。
-- 校验响应必需字段及分页信息，结构缺失不得退化为正常空列表。
-- 核实非总体筛选口径：现有概览按状态取数，但渠道请求未传 `statusId`，不能仅换标签就声称返回了独立筛选结果。
-- 打包可搬移的依赖与标准输入模板；与原工具共享账号锁、预算和冷却机制，避免两个入口各自重置限制。
+```powershell
+# 读取商品输入；不连接平台
+node scripts/cli.mjs inspect --input 'D:/work/items.xlsx'
+# 固定区间预检；只读日期配置，不查商品
+node scripts/cli.mjs preflight --begin-date 2026-11-01 --end-date 2026-11-30
+# 不支持的20天：直接返回原因与候选区间，不连接平台
+node scripts/cli.mjs preflight --begin-date 2026-11-01 --end-date 2026-11-20
+# 开始采集，内部再次进行时间预检
+node scripts/cli.mjs flows --request 'D:/work/request.json'
+# 也可直接传参；仅当使用者明确要平台最新日时使用 latest
+node scripts/cli.mjs flows --item-ids '123456789012,234567890123' --end-date latest --period 30 --output-dir 'D:/work/DMP拉数结果'
+# 查询与恢复必须沿用原任务ID和原输出根目录
+node scripts/cli.mjs list --output-dir 'D:/work/DMP拉数结果'
+node scripts/cli.mjs status --job-id ID --output-dir 'D:/work/DMP拉数结果'
+node scripts/cli.mjs pause --job-id ID --output-dir 'D:/work/DMP拉数结果'
+node scripts/cli.mjs resume --job-id ID --output-dir 'D:/work/DMP拉数结果'
+node scripts/cli.mjs rebuild --job-id ID --output-dir 'D:/work/DMP拉数结果'
+```
 
-本目录没有携带登录凭证、真实商品清单、账号标识、业务响应或本地检查点。在线核实范围仅为周期与日期配置，没有新增批量拉数任务。
+以上 ID、日期、目录均为占位示例，不代表当前仍可查询。请求格式见 [JSON 示例](examples/request.json)，字段支持：
+
+```json
+{
+  "itemIds": ["123456789012"],
+  "beginDate": "2026-11-01",
+  "endDate": "2026-11-30",
+  "datasets": ["overview", "channels", "peers"],
+  "statusIds": [0],
+  "outputDir": "D:/work/DMP拉数结果"
+}
+```
+
+`beginDate` 存在时可省略 `period`；同时填写时必须一致。Excel 用 `sourceFile` 替代 `itemIds`，可附 `sheets` 数组。明确截止今天可用 `endDate="today"`（北京时间）；明确要最新可用日用 `"latest"`，实际日期在预检后固定进任务。其余配置不用填登录凭证、店铺技术 ID 或内部摘要。
+
+`--max-units N` 在完成 N 个单元后暂停，可用于小样本或分次执行。默认自动生成任务 ID；相同账号、商品、实际日期和配置会得到同一 ID，重复启动返回 `JOB_EXISTS`，应查询或恢复。终态、未通过时间校验和错误均返回结构化 JSON；暂停和时间拒绝返回非零退出码，不能把它们误报为无数据。
+
+## 恢复、预算与输出
+
+- 一次一个操作，8–11 秒请求间隔，与 `dmp-automation` 共享同端口的锁、预算及风险冷却。默认滚动24小时240次本地请求，`DMP_DAILY_REQUEST_BUDGET` 可显式配置整数1–1000；这不是平台配额，不应擅自提高或重置。
+- 总体筛选、默认三种数据每商品5次数据请求：概览1次、渠道2次、竞品2次，另有日期检查。非总体竞品筛选会增加相应方向请求。预算耗尽保留检查点，待恢复条件满足再继续。
+- 未登录、验证、403/429、账号变化、结构／分页变化、冷却或预算耗尽时暂停；普通业务失败单独记录。无无限重试。处理原因后 `resume`，成功单元不重做；失败／空数据可显式 `resume --retry-failed true` 最多重查一轮，保留首次记录。
+- 恢复会检查输入文件摘要、任务配置摘要、账号和最新日期边界，不能沿用过期边界或混合账号结果。输入变化须重新读取核对。
+- 商品任务数据必须在安装目录之外。Excel 被占用或导出失败时，关闭占用程序后 `rebuild`，仅使用保存的 JSON，不重新查询平台。
+
+每任务包含 `job.json`、`input-snapshot.json`、脱敏原始请求与响应 `raw/`、`validation.json` 及 `商品资产流向.xlsx`。工作簿含商品概览、渠道、竞品流入、竞品流出、执行记录、口径说明和原始文件索引；保存后自动回读核对值与文本 ID。每个原始响应保留全部返回行和字段，超长 JSON 在 Excel 仅预览，完整值保留在 raw 文件。
+
+区分 `SUCCESS / EMPTY / FAILED / PAUSED / PENDING` 及独立的 `exportStatus`。缺失保留为空，明确的0保留0，失败不补0。终态 `COMPLETED` 可以包含真实空结果，须读 counts；`COMPLETED_WITH_ERRORS` 表示有失败单元。
+
+## 指标边界
+
+这是商品资产流向，不是品牌整体资产、浏览购买转化率或订单流失。竞品接口没有独立品牌字段，保留完整名称；不能将标题推断当作官方品牌属性。首购复购详细定义须有官方依据，不自行解释为自然年新老客。
+
+具体竞品为实际返回的排名范围，历史验证为同叶子类目；保留全部返回行但不保证全部流向。发现分页信号会暂停，避免把第一页当完整数据。不同商品、竞品与时间段人群可能重叠，不能加总为去重总人数；父子渠道不跨层相加，渠道不用于反算概览。
+
+## 验证与发布
+
+```powershell
+node --test tests/*.test.mjs
+powershell -NoProfile -File scripts/package.ps1 -OutputPath 'D:/releases/dmp-asset-flows-source.zip'
+```
+
+发布包采用明确的源码白名单，不含 node_modules、真实清单、响应、账号、Cookie或登录profile。安装后自行通过锁文件恢复依赖。离线测试覆盖时间拒绝不产生任务、最新日解析、日期边界、账号与配置变更、串行检查点恢复、结构与分页异常、限流暂停及Excel回读。在线小样本验证记录见 [验证说明](VALIDATION.md)。
