@@ -23,7 +23,11 @@ export async function identity(page) {
   });
 }
 export class Session {
-  constructor(account, runtime = {}) { this.account = account; this.entryUrl=runtime.entryUrl; }
+  constructor(account, runtime = {}) {
+    this.account = account;
+    this.entryUrl = runtime.entryUrl;
+    this.portraitIntervalMs = runtime.portraitIntervalMs;
+  }
   async connect() {
     const {chromium} = await import('playwright-core');
     try { this.browser = await chromium.connectOverCDP('http://127.0.0.1:9222', {timeout: 15000}); }
@@ -66,7 +70,8 @@ export class Session {
   async api(route, method = 'GET', body, params = {}) {
     if (!/^\/api_2\/(?:crowd\/(?:\d+)?|tag\/\d+|analysis\/(?:coverage|tag\/\d+))$/.test(route) && route !== '/api/competition/monitor/list') throw Error('未适配的接口，请先通过页面重新发现，不能猜测调用。');
     await this.assertAccount();
-    await pace(coordination());
+    const isPortraitRead = (method === 'GET' && /^\/api_2\/crowd\/\d+$/.test(route)) || (method === 'POST' && /^\/api_2\/analysis\/tag\/\d+$/.test(route));
+    await pace(coordination(), isPortraitRead ? {intervalMs:this.portraitIntervalMs} : undefined);
     const url = new URL(this.auth);
     url.pathname = route;
     for (const k of [...url.searchParams.keys()]) if (!['bizCode','_tb_token_','_csrf','csrfId'].includes(k)) url.searchParams.delete(k);

@@ -1,0 +1,381 @@
+{
+  "113736": {
+    "version": "2.0",
+    "selectTagOptionSet": {
+      "operator": 1,
+      "selectTagOptionSet": [
+        "$CROWD",
+        {
+          "operator": 1,
+          "selectTagOptionSet": []
+        }
+      ],
+      "selects": []
+    },
+    "needUnknown": false,
+    "ext": {},
+    "effectQuery": {
+      "indexTypes": [
+        "ctr",
+        "ppc"
+      ],
+      "cateId": "16",
+      "deliverType": 4
+    },
+    "crowdId": "$CROWD_ID"
+  },
+  "114554": {
+    "version": "2.0",
+    "selectTagOptionSet": {
+      "operator": 1,
+      "selectTagOptionSet": [
+        "$CROWD",
+        {
+          "operator": 1,
+          "selectTagOptionSet": []
+        }
+      ],
+      "selects": []
+    },
+    "needUnknown": false,
+    "ext": {},
+    "effectQuery": {
+      "indexTypes": [
+        "ctr",
+        "ppc"
+      ],
+      "cateId": "16",
+      "deliverType": 4
+    },
+    "crowdId": "$CROWD_ID"
+  },
+  "114555": {
+    "version": "2.0",
+    "selectTagOptionSet": {
+      "operator": 1,
+      "selectTagOptionSet": [
+        "$CROWD",
+        {
+          "operator": 1,
+          "selectTagOptionSet": []
+        }
+      ],
+      "selects": []
+    },
+    "needUnknown": false,
+    "ext": {},
+    "effectQuery": {
+      "indexTypes": [
+        "ctr",
+        "ppc"
+      ],
+      "cateId": "16",
+      "deliverType": 4
+    },
+    "crowdId": "$CROWD_ID"
+  },
+  "150384": {
+    "version": "2.0",
+    "needUnknown": false,
+    "ext": {},
+    "crowdId": "$CROWD_ID",
+    "multiGroupOptions": [
+      {
+        "tagName": "类目行为人群",
+        "tagId": "150384",
+        "optionGroupId": 32714,
+        "groupName": "选择类目",
+        "values": "",
+        "names": "",
+        "optionType": 1
+      },
+      {
+        "tagName": "类目行为人群",
+        "tagId": "150384",
+        "optionGroupId": 32715,
+        "groupName": "行为类型",
+        "values": "4",
+        "names": "购买",
+        "optionType": 2
+      },
+      {
+        "tagName": "类目行为人群",
+        "tagId": "150384",
+        "optionGroupId": 32716,
+        "groupName": "偏好度",
+        "values": "1,2,3",
+        "names": "低,中,高",
+        "optionType": 2
+      },
+      {
+        "tagName": "类目行为人群",
+        "tagId": "150384",
+        "optionGroupId": 32717,
+        "groupName": "时期",
+        "values": "15",
+        "names": "最近15天",
+        "optionType": 2
+      }
+    ]
+  },
+  "150465": {
+    "version": "2.0",
+    "selectTagOptionSet": {
+      "operator": 1,
+      "selectTagOptionSet": [
+        "$CROWD",
+        {
+          "operator": 1,
+          "selectTagOptionSet": []
+        }
+      ],
+      "selects": []
+    },
+    "needUnknown": false,
+    "ext": {},
+    "effectQuery": {
+      "indexTypes": [
+        "ctr",
+        "ppc"
+      ],
+      "cateId": "16",
+      "deliverType": 4
+    },
+    "multiGroupOptions": [
+      {
+        "tagName": "推荐渠道活跃分层",
+        "tagId": "150465",
+        "optionGroupId": 32779,
+        "groupName": "推荐渠道选择",
+        "values": "1,2,3",
+        "names": "首页猜你喜欢,购中猜你喜欢,购后猜你喜欢",
+        "optionType": 1
+      },
+      {
+        "tagName": "推荐渠道活跃分层",
+        "tagId": "150465",
+        "optionGroupId": 32780,
+        "groupName": "活跃分层",
+        "values": "1,2,3",
+        "names": "高,中,低",
+        "optionType": 2
+      }
+    ],
+    "crowdId": "$CROWD_ID"
+  },
+  "150471": {
+    "version": "2.0",
+    "selectTagOptionSet": {
+      "operator": 1,
+      "selectTagOptionSet": [
+        "$CROWD",
+        {
+          "operator": 1,
+          "selectTagOptionSet": []
+        }
+      ],
+      "selects": []
+    },
+    "needUnknown": false,
+    "ext": {},
+    "effectQuery": {
+      "indexTypes": [
+        "ctr",
+        "ppc"
+      ],
+      "cateId": "16",
+      "deliverType": 4
+    },
+    "multiGroupOptions": [
+      {
+        "tagName": "广告渠道活跃分层",
+        "tagId": "150471",
+        "optionGroupId": 32797,
+        "groupName": "广告渠道细分",
+        "values": "1,2,3,4,5,25",
+        "names": "直通车,钻展,品牌专区,超级推荐,明星店铺,引力魔方",
+        "optionType": 1
+      },
+      {
+        "tagName": "广告渠道活跃分层",
+        "tagId": "150471",
+        "optionGroupId": 32798,
+        "groupName": "活跃分层",
+        "values": "1,2,3",
+        "names": "高,中,低",
+        "optionType": 2
+      }
+    ],
+    "crowdId": "$CROWD_ID"
+  },
+  "150492": {
+    "version": "2.0",
+    "selectTagOptionSet": {
+      "operator": 1,
+      "selectTagOptionSet": [
+        "$CROWD",
+        {
+          "operator": 1,
+          "selectTagOptionSet": []
+        }
+      ],
+      "selects": []
+    },
+    "needUnknown": false,
+    "ext": {},
+    "effectQuery": {
+      "indexTypes": [
+        "ctr",
+        "ppc"
+      ],
+      "cateId": "16",
+      "deliverType": 4
+    },
+    "multiGroupOptions": [
+      {
+        "tagName": "内容渠道活跃分层",
+        "tagId": "150492",
+        "optionGroupId": 32840,
+        "groupName": "内容渠道",
+        "values": "11,12,13,14,15",
+        "names": "微淘,淘宝直播,淘宝头条,有好货,必买清单",
+        "optionType": 1
+      },
+      {
+        "tagName": "内容渠道活跃分层",
+        "tagId": "150492",
+        "optionGroupId": 32841,
+        "groupName": "活跃分层",
+        "values": "1,2,3",
+        "names": "高,中,低",
+        "optionType": 2
+      }
+    ],
+    "crowdId": "$CROWD_ID"
+  },
+  "150561": {
+    "version": "2.0",
+    "selectTagOptionSet": {
+      "operator": 1,
+      "selectTagOptionSet": [
+        "$CROWD",
+        {
+          "operator": 1,
+          "selectTagOptionSet": []
+        }
+      ],
+      "selects": []
+    },
+    "needUnknown": false,
+    "ext": {},
+    "effectQuery": {
+      "indexTypes": [
+        "ctr",
+        "ppc"
+      ],
+      "cateId": "16",
+      "deliverType": 4
+    },
+    "crowdId": "$CROWD_ID"
+  },
+  "151343": {
+    "version": "2.0",
+    "selectTagOptionSet": {
+      "operator": 1,
+      "selectTagOptionSet": [
+        "$CROWD",
+        {
+          "operator": 1,
+          "selectTagOptionSet": []
+        }
+      ],
+      "selects": []
+    },
+    "needUnknown": false,
+    "ext": {},
+    "effectQuery": {
+      "indexTypes": [
+        "ctr",
+        "ppc"
+      ],
+      "cateId": "16",
+      "deliverType": 4
+    },
+    "crowdId": "$CROWD_ID"
+  },
+  "163535": {
+    "version": "2.0",
+    "selectTagOptionSet": {
+      "operator": 1,
+      "selectTagOptionSet": [
+        "$CROWD",
+        {
+          "operator": 1,
+          "selectTagOptionSet": []
+        }
+      ],
+      "selects": []
+    },
+    "needUnknown": false,
+    "ext": {},
+    "effectQuery": {
+      "indexTypes": [
+        "ctr",
+        "ppc"
+      ],
+      "cateId": "16",
+      "deliverType": 4
+    },
+    "crowdId": "$CROWD_ID"
+  },
+  "213510": {
+    "version": "2.0",
+    "selectTagOptionSet": {
+      "operator": 1,
+      "selectTagOptionSet": [
+        "$CROWD",
+        {
+          "operator": 1,
+          "selectTagOptionSet": []
+        }
+      ],
+      "selects": []
+    },
+    "needUnknown": false,
+    "ext": {},
+    "effectQuery": {
+      "indexTypes": [
+        "ctr",
+        "ppc"
+      ],
+      "cateId": "16",
+      "deliverType": 4
+    },
+    "crowdId": "$CROWD_ID"
+  },
+  "239569": {
+    "version": "2.0",
+    "selectTagOptionSet": {
+      "operator": 1,
+      "selectTagOptionSet": [
+        "$CROWD",
+        {
+          "operator": 1,
+          "selectTagOptionSet": []
+        }
+      ],
+      "selects": []
+    },
+    "needUnknown": false,
+    "ext": {},
+    "effectQuery": {
+      "indexTypes": [
+        "ctr",
+        "ppc"
+      ],
+      "cateId": "16",
+      "deliverType": 4
+    },
+    "crowdId": "$CROWD_ID"
+  }
+}

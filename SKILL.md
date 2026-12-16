@@ -13,6 +13,8 @@ description: 达摩盘统一入口：人群建包与导包、商品竞争态势�
 
 ## 人群建包与导包模块
 
+使用者已提供人群包 ID 并沿用现有画像维度时，从 `packageRoot` 直接运行 `node scripts/export-crowd-portraits-by-id.mjs ID [ID ...] --out 源码目录外的输出路径`。默认 12 个标签，串行按 5 秒请求间隔执行，配置与恢复见 `packageRoot/references/AI-DEPLOY.md`。
+
 用户说业务目标；AI负责发现平台能力、解析条件、查询ID、生成配置、执行和核验。不要让用户填写标签ID、类目ID、店铺ID、请求JSON或接口地址。
 
 ## 入口与安装门槛

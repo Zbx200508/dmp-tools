@@ -52,7 +52,8 @@ export async function locked(dir, action) {
   await handle.writeFile(JSON.stringify({pid:process.pid,startedAt:new Date().toISOString()})); await handle.close();
   try { return await action(); } finally { await fs.unlink(file).catch(() => {}); }
 }
-export async function pace(dir) {
+export async function pace(dir, {intervalMs} = {}) {
+  if (intervalMs !== undefined && (!Number.isSafeInteger(intervalMs) || intervalMs < 5000)) throw Error('INVALID_REQUEST_INTERVAL');
   const file = path.join(dir,'access.json');
   const a = await optional(file,{calls:[],next:0});
   if (!Array.isArray(a.calls)) throw new Pause('BUDGET_STATE_INVALID');
@@ -62,7 +63,10 @@ export async function pace(dir) {
   if (!Number.isInteger(budget) || budget < 1 || budget > 1000) throw Error('INVALID_DAILY_REQUEST_BUDGET');
   if (a.calls.length >= budget) throw new Pause('DAILY_REQUEST_BUDGET');
   while (Date.now() < a.next) await new Promise(resolve => setTimeout(resolve, Math.min(500,a.next-Date.now())));
-  a.calls.push(Date.now()); a.next = Date.now() + 8000 + Math.floor(Math.random()*3001); await write(file,a);
+  const startedAt = Date.now();
+  a.calls.push(startedAt);
+  a.next = startedAt + (intervalMs ?? (8000 + Math.floor(Math.random()*3001)));
+  await write(file,a);
 }
 export async function trip(dir, code) {
   if (!['CHALLENGE','HTTP_403','HTTP_429'].includes(code)) return;
