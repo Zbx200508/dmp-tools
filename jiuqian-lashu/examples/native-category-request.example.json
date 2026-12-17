@@ -1,0 +1,21 @@
+{
+  "platform": "jq",
+  "task_type": "jd-ind-v3",
+  "session_id": "jq-example-01",
+  "task_params": {
+    "cat_type": "org",
+    "start_month": "202401",
+    "end_month": "202510",
+    "cate_obj": {
+      "末级名称": [{
+        "rank": 3,
+        "label": "一级类目 > 二级类目 > 末级名称",
+        "category": "末级名称",
+        "category1": "一级类目",
+        "category2": "二级类目",
+        "category3": "末级名称",
+        "defineId": 0
+      }]
+    }
+  }
+}

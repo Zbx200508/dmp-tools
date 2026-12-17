@@ -40,6 +40,10 @@
 
 各功能的请求字段、默认值、恢复命令和数据口径见 [功能与配置说明](references/modules.md)。
 
+## 久谦拉数工具
+
+[久谦拉数工具](jiuqian-lashu/README.md) 使用独立的久谦 MCP 登录和按月取数流程。当前脚本支持京东、抖音原生类目的品牌排行和 TOP 商品，并提供类目匹配、串行续跑、来源核验和 Excel 合并。入口为 `jiuqian-lashu/scripts/run-queue.mjs`。
+
 ## 第一次部署
 
 如果第一次让 AI 部署，直接把本仓库链接交给 AI，并说：“请先阅读 README、SKILL.md 和 references/modules.md，安装**达摩盘工具集 dmp-tools**、完成离线检查，然后向我解释三项功能的用途、必填配置和时间限制。接下来我会告诉你本次要用哪项功能。”

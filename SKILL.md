@@ -5,6 +5,8 @@ description: 达摩盘统一入口：人群建包与导包、商品竞争态势�
 
 # 达摩盘统一工具
 
+用户明确要求久谦 MCP 取数时，从仓库源码目录读取 [久谦拉数工具](jiuqian-lashu/README.md)。它使用 Codex 中的久谦 MCP 授权，并按目标平台原生类目字典匹配路径。
+
 先读 [三类功能与配置](references/modules.md)。根据用户目标选择**一个或多个独立模块**；不要把人群包画像、单品购买画像、资产流向混成同一种数据。各模块保留各自参数、时间口径、检查点和导出格式。用户一次请求多个模块时，按其指定的模块顺序串行执行；同一 Chrome CDP 9222 同时只运行一个在线任务。
 
 首次部署读 [统一安装](references/first-run.md)。安装后的 `installation.local.json` 指向仓库源码 `packageRoot`；所有子模块脚本和说明均从该目录读取。优先使用统一命令 `node scripts/dmp-tools.mjs audience|product|assets ...`，也可按子模块文档直接调用。共用当前 Chrome 的登录状态，执行前仍须分别核验登录账号。三类任务使用同一浏览器锁和本地请求预算；账号变化、验证、403/429 时停止并保留进度。

@@ -1,0 +1,10 @@
+__pycache__/
+.exports/
+.validated/
+.runner.lock
+progress.json
+coverage.json
+queue.json
+PAUSE
+*.xlsx
+*.csv
